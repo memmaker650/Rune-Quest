@@ -1,0 +1,27 @@
+# Integración continua de RuneQuest: en cada push a master y en cada pull request
+# genera el paquete de código (sin publicarlo). El paquete queda 14 días como
+# artefacto descargable en la ejecución de Actions.
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  paquete:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Construir paquete de código
+        run: ./build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paquete-codigo
+          path: dist/*
+          retention-days: 14
